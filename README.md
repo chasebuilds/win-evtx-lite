@@ -185,6 +185,12 @@ python scripts/make_docs.py --profile-dir <temp dir>   # regenerate docs/ report
 
 CI runs ruff and pytest on Ubuntu and Windows with Python 3.11 and 3.14.
 
+## Related projects
+
+- [artifact-parse](https://github.com/chasebuilds/artifact-parse): from-scratch Windows forensic artifact parsers and timeline
+- [persist-hunt](https://github.com/chasebuilds/persist-hunt): offline Windows persistence auditor
+- [sigma-forge](https://github.com/chasebuilds/sigma-forge): detection-as-code tooling for Sigma rules
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
