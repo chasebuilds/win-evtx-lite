@@ -191,6 +191,7 @@ CI runs ruff and pytest on Ubuntu and Windows with Python 3.11 and 3.14.
 - [persist-hunt](https://github.com/chasebuilds/persist-hunt): offline Windows persistence auditor
 - [sigma-forge](https://github.com/chasebuilds/sigma-forge): detection-as-code tooling for Sigma rules
 - [pcap-lite](https://github.com/chasebuilds/pcap-lite): from-scratch PCAP/PCAPNG parser with DNS, beacon and scan triage
+- [syslog-lint](https://github.com/chasebuilds/syslog-lint): rsyslog, syslog-ng and journald config auditor
 
 ## License
 
