@@ -1,0 +1,212 @@
+# Built-in rules for win-evtx-lite. Same format as user rule files (see rules.py docstring).
+# Stateful detections (WEL-001 brute force, WEL-003 unusual logon, WEL-005 special privileges)
+# are implemented in detections.py because they need a learned baseline or an ordered sequence.
+# ATT&CK IDs are plain text, checked against attack.mitre.org on 2026-12-05.
+
+[[rules]]
+id = "WEL-002"
+title = "Password spray: one source, many accounts"
+severity = "high"
+attack = "T1110.003"
+description = "One source address failed to log on as many different accounts in a short window, which fits a password spray (one or two guesses per account to stay under lockout)."
+falsepositives = [
+  "A shared NAT or proxy address in front of many users who mistype passwords at the same time",
+  "A misconfigured service or script cycling through stale stored credentials",
+  "Vulnerability scanners doing authenticated checks with a bad credential list",
+]
+condition = "failed and not local"
+
+[rules.selections.failed]
+EventID = 4625
+
+[rules.selections.local]
+IpAddress = ["-", "127.0.0.1", "::1", ""]
+
+[rules.aggregate]
+timeframe = "30m"
+group_by = ["IpAddress"]
+count_distinct = "TargetUserName"
+threshold = 5
+
+[[rules]]
+id = "WEL-004"
+title = "Logon with explicit credentials by a user account"
+severity = "low"
+attack = "T1078"
+description = "A user account supplied another account's credentials (RUNAS, scheduled task, net use with /user). Common for admins; worth a look when the pair of accounts is unusual or it follows other alerts."
+falsepositives = [
+  "Admins using RUNAS or a separate admin account on purpose",
+  "Backup or deployment tools that map drives with a service account",
+]
+condition = "explicit and not machine and not same_noise"
+
+[rules.selections.explicit]
+EventID = 4648
+
+[rules.selections.machine]
+"SubjectUserName|endswith" = "$"
+
+[rules.selections.same_noise]
+TargetUserName = ["-", ""]
+
+[[rules]]
+id = "WEL-006"
+title = "Service installed from a suspicious path or command"
+severity = "high"
+attack = "T1543.003"
+description = "A new service points at a user-writable folder (Temp, AppData, Users\\Public, Downloads), an admin share, or an encoded or inline command line. Services normally live under Windows or Program Files."
+falsepositives = [
+  "Per-user installers or updaters that register a service from AppData",
+  "Admin tools that push a short-lived service over an admin share (remote management suites)",
+]
+condition = "1 of sel_*"
+
+[rules.selections.sel_system]
+EventID = 7045
+'ImagePath|re' = '(\\temp\\|%temp%|\\appdata\\|\\users\\public\\|\\downloads\\|\\\\[^\\]+\\(admin|c)\$|-e(nc|ncodedcommand)?\s|frombase64string|cmd(\.exe)?\s+/c\s)'
+
+[rules.selections.sel_security]
+EventID = 4697
+'ServiceFileName|re' = '(\\temp\\|%temp%|\\appdata\\|\\users\\public\\|\\downloads\\|\\\\[^\\]+\\(admin|c)\$|-e(nc|ncodedcommand)?\s|frombase64string|cmd(\.exe)?\s+/c\s)'
+
+[[rules]]
+id = "WEL-007"
+title = "Scheduled task created in the library root or with a suspicious action"
+severity = "medium"
+attack = "T1053.005"
+description = "A scheduled task was created either directly in the Task Scheduler Library root (where hand-made and malicious tasks often land) or with an action in a user-writable folder or an encoded command."
+falsepositives = [
+  "Third-party software that registers its updater task in the root folder",
+  "Admins creating one-off maintenance tasks by hand",
+]
+condition = "created and (root or suspicious)"
+
+[rules.selections.created]
+EventID = 4698
+
+[rules.selections.root]
+'TaskName|re' = '^\\[^\\]+$'
+
+[rules.selections.suspicious]
+'TaskContent|re' = '(\\temp\\|%temp%|\\appdata\\|\\users\\public\\|\\downloads\\|-e(nc|ncodedcommand)?\s|frombase64string)'
+
+[[rules]]
+id = "WEL-008"
+title = "Event log cleared"
+severity = "high"
+attack = "T1685.005"
+description = "The Security audit log (1102) or another event log such as System (104) was cleared. Clearing logs is rarely needed and removes the record of what happened before it."
+falsepositives = [
+  "Planned log maintenance on lab or golden-image machines",
+  "Imaging or reset workflows that clear logs before deployment",
+]
+condition = "security_clear or other_clear"
+
+[rules.selections.security_clear]
+EventID = 1102
+
+[rules.selections.other_clear]
+EventID = 104
+'Provider|contains' = "eventlog"
+
+[[rules]]
+id = "WEL-009"
+title = "User account created or enabled"
+severity = "medium"
+attack = "T1136.001"
+description = "A user account was created (4720) or enabled (4722). Attackers create or re-enable accounts to keep access."
+falsepositives = [
+  "Normal onboarding by the help desk or an identity sync tool",
+  "Re-enabling a returning employee's account",
+]
+condition = "account_change and not machine"
+
+[rules.selections.account_change]
+EventID = [4720, 4722]
+
+[rules.selections.machine]
+"TargetUserName|endswith" = "$"
+
+[[rules]]
+id = "WEL-010"
+title = "Member added to a privileged group"
+severity = "high"
+attack = "T1098"
+description = "An account was added to a group that grants admin or broad rights (Administrators, Domain Admins, Enterprise Admins, Schema Admins, Backup Operators, Account Operators, Server Operators)."
+falsepositives = [
+  "Approved change tickets that grant admin rights",
+  "Group nesting changes made during an AD restructure",
+]
+condition = "group_add and privileged"
+
+[rules.selections.group_add]
+EventID = [4728, 4732, 4756]
+
+[rules.selections.privileged]
+TargetUserName = [
+  "Administrators", "Domain Admins", "Enterprise Admins", "Schema Admins",
+  "Backup Operators", "Account Operators", "Server Operators",
+]
+
+[[rules]]
+id = "WEL-011"
+title = "PowerShell script block with suspicious tokens"
+severity = "high"
+attack = "T1059.001"
+description = "A logged PowerShell script block (4104) contains an encoded command, a base64 decode, a web download call, Invoke-Expression, or an AMSI tampering marker."
+falsepositives = [
+  "Admin and deployment scripts that legitimately download files or decode base64 config",
+  "Security tooling that contains detection strings for these same tokens",
+]
+condition = "block and tokens"
+
+[rules.selections.block]
+EventID = 4104
+
+[rules.selections.tokens]
+'ScriptBlockText|re' = '(-e(nc|ncodedcommand)?\s+[a-z0-9+/=]{12,}|frombase64string|net\.webclient|downloadstring|downloadfile|\biex\b|invoke-expression|amsi-bypass-marker|amsiutils)'
+
+[[rules]]
+id = "WEL-012"
+title = "Living-off-the-land binary with a proxy-execution pattern"
+severity = "high"
+attack = "T1218"
+description = "A signed Windows binary (certutil, mshta, regsvr32, rundll32, bitsadmin, wmic, msbuild, installutil) ran with arguments that are typical of download, decode or proxy execution rather than its normal job."
+falsepositives = [
+  "certutil decode/encode used by admins for certificate work",
+  "Software deployment tools that call bitsadmin or wmic",
+  "Developers running msbuild against projects in their profile",
+]
+condition = "1 of lol_*"
+
+[rules.selections.lol_certutil]
+'NewProcessName|endswith' = '\certutil.exe'
+'CommandLine|re' = '[-/](urlcache|decode|decodehex|verifyctl)\b'
+
+[rules.selections.lol_mshta]
+'NewProcessName|endswith' = '\mshta.exe'
+'CommandLine|re' = '(https?:|javascript:|vbscript:)'
+
+[rules.selections.lol_regsvr32]
+'NewProcessName|endswith' = '\regsvr32.exe'
+'CommandLine|re' = '(/i:\s*https?:|scrobj)'
+
+[rules.selections.lol_rundll32]
+'NewProcessName|endswith' = '\rundll32.exe'
+'CommandLine|re' = '(javascript:|\\appdata\\|\\temp\\|\\users\\public\\)'
+
+[rules.selections.lol_bitsadmin]
+'NewProcessName|endswith' = '\bitsadmin.exe'
+'CommandLine|re' = '/(transfer|addfile)\b'
+
+[rules.selections.lol_wmic]
+'NewProcessName|endswith' = '\wmic.exe'
+'CommandLine|re' = '(process\s+call\s+create|/node:)'
+
+[rules.selections.lol_msbuild]
+'NewProcessName|endswith' = '\msbuild.exe'
+'CommandLine|re' = '(\\users\\|\\temp\\|\\programdata\\)'
+
+[rules.selections.lol_installutil]
+'NewProcessName|endswith' = '\installutil.exe'
+'CommandLine|re' = '(\\users\\|\\temp\\|\\programdata\\)'

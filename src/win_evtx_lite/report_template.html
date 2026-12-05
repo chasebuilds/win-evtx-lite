@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>__TITLE__</title>
+<style>
+/* Glass layout: painted warm room behind one frosted stage, pill bar on top, pill dock of views.
+   Self-contained: no external fonts, scripts or images. */
+:root {
+  --wall: #cdb9a3; --wall-2: #e9ddcf; --wood: #6b4a33; --wood-2: #8a6447; --floor: #b89a80; --glow: #fff6e6; --leaf: #6f7f52; --sofa-1: #4a3a30; --sofa-2: #2c221c;
+  --screen: #1d2a2a; --screen-line: rgba(130, 220, 180, .55);
+  --ink: #2a2019; --ink-2: rgba(42, 32, 25, .66); --ink-3: rgba(42, 32, 25, .42);
+  --glass: rgba(255, 250, 244, .20); --glass-edge: rgba(255, 255, 255, .55); --card: rgba(255, 252, 248, .52); --card-hi: rgba(255, 255, 255, .78); --solidcard: rgba(255, 252, 248, .86);
+  --shadow: rgba(70, 40, 20, .22);
+  --me: #e2583a; --good: #1f8a66; --good-bg: rgba(31, 154, 114, .14); --bad: #b83c24; --bad-bg: rgba(226, 88, 58, .14); --warn: #93590c; --warn-bg: rgba(200, 130, 20, .15);
+  --low: #4f6b8a; --low-bg: rgba(79, 107, 138, .14); --dot: rgba(42, 32, 25, .28);
+  --solid: #2a2019; --solid-fg: #fbf5ee;
+  --f-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; --f-num: "Cascadia Mono", Consolas, ui-monospace, "SF Mono", Menlo, monospace;
+  --r-lg: 28px; --r-md: 18px; --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --wall: #2a1f19; --wall-2: #3b2c22; --wood: #1d140e; --wood-2: #33241a; --floor: #241a14; --glow: #ffb867; --leaf: #2f3a24;
+  --screen: #0d1514; --screen-line: rgba(110, 210, 170, .45);
+  --ink: #f6ece2; --ink-2: rgba(246, 236, 226, .70); --ink-3: rgba(246, 236, 226, .42);
+  --glass: rgba(34, 24, 18, .32); --glass-edge: rgba(255, 255, 255, .14); --card: rgba(48, 36, 28, .55); --card-hi: rgba(70, 54, 42, .75); --solidcard: rgba(40, 30, 23, .9);
+  --shadow: rgba(0, 0, 0, .45); --me: #ff7a55; --good: #4fd1a1; --good-bg: rgba(79, 209, 161, .14); --bad: #ff8a6a; --bad-bg: rgba(255, 122, 85, .16); --warn: #f0b45a; --warn-bg: rgba(240, 180, 90, .15);
+  --low: #9bb8d8; --low-bg: rgba(155, 184, 216, .14); --dot: rgba(246, 236, 226, .28);
+  --solid: #f6ece2; --solid-fg: #2a2019; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --wall: #2a1f19; --wall-2: #3b2c22; --wood: #1d140e; --wood-2: #33241a; --floor: #241a14; --glow: #ffb867; --leaf: #2f3a24;
+  --screen: #0d1514; --screen-line: rgba(110, 210, 170, .45);
+  --ink: #f6ece2; --ink-2: rgba(246, 236, 226, .70); --ink-3: rgba(246, 236, 226, .42);
+  --glass: rgba(34, 24, 18, .32); --glass-edge: rgba(255, 255, 255, .14); --card: rgba(48, 36, 28, .55); --card-hi: rgba(70, 54, 42, .75); --solidcard: rgba(40, 30, 23, .9);
+  --shadow: rgba(0, 0, 0, .45); --me: #ff7a55; --good: #4fd1a1; --good-bg: rgba(79, 209, 161, .14); --bad: #ff8a6a; --bad-bg: rgba(255, 122, 85, .16); --warn: #f0b45a; --warn-bg: rgba(240, 180, 90, .15);
+  --low: #9bb8d8; --low-bg: rgba(155, 184, 216, .14); --dot: rgba(246, 236, 226, .28);
+  --solid: #f6ece2; --solid-fg: #2a2019; color-scheme: dark }
+
+* { box-sizing: border-box }
+html, body { min-height: 100%; margin: 0 }
+body { background: var(--wall); color: var(--ink); font-family: var(--f-ui); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased }
+.num, code { font-family: var(--f-num); font-variant-numeric: tabular-nums }
+code { font-size: 12px; word-break: break-all }
+
+.room { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: radial-gradient(60% 50% at 78% 18%, var(--glow), transparent 70%), linear-gradient(180deg, var(--wall-2) 0%, var(--wall) 62%, var(--floor) 62.2%, var(--floor) 100%) }
+.room i { position: absolute; display: block }
+.room .panel { left: 0; top: 0; width: 13%; height: 70%; background: repeating-linear-gradient(90deg, var(--wood) 0 18px, var(--wood-2) 18px 22px) }
+.room .shelf { right: 6%; top: 8%; width: 30%; height: 46%; border-radius: 6px; background: linear-gradient(180deg, var(--wood-2), var(--wood)); box-shadow: inset 0 -14px 0 rgba(0,0,0,.18) }
+/* subject object: a monitor on the shelf scrolling log lines */
+.room .screen { right: 9%; top: 11%; width: 24%; height: 34%; border-radius: 6px; border: 6px solid var(--sofa-2);
+  background: repeating-linear-gradient(180deg, transparent 0 10px, var(--screen-line) 10px 12px, transparent 12px 22px) var(--screen); background-size: 62% 100%; background-repeat: repeat-y; background-position: 12px 0 }
+.room .sofa { left: -4%; bottom: 8%; width: 34%; height: 22%; border-radius: 40px 40px 12px 12px; background: linear-gradient(180deg, var(--sofa-1), var(--sofa-2)) }
+.room .lamp { left: 26%; top: 18%; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, var(--glow) 0%, transparent 65%) }
+.room .plant { right: 2%; bottom: 14%; width: 120px; height: 240px; border-radius: 60px 60px 20px 20px; background: radial-gradient(ellipse at 50% 30%, var(--leaf), transparent 70%) }
+.room .table { left: 40%; bottom: 4%; width: 26%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, var(--wood-2), var(--wood) 70%, transparent 72%) }
+
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(26px) saturate(150%); backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-edge), 0 24px 60px -20px var(--shadow) }
+.card { background: var(--card); border: 1px solid var(--glass-edge); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--glass-edge); transition: transform .25s cubic-bezier(.2,.8,.2,1), background .25s }
+.card.lift:hover { transform: translateY(-4px); background: var(--card-hi) }
+.card.solid-read { background: var(--solidcard) }
+
+.app { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+  padding-block: 18px 110px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.bar { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: var(--r-pill) }
+.who { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; white-space: nowrap }
+.who b { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--solid); color: var(--solid-fg); font-size: 10px; letter-spacing: .04em }
+.mid { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; max-width: 460px; margin: 0 auto; padding: 7px 14px; border-radius: var(--r-pill); background: var(--card); font-size: 13px; color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.mid .orb { flex: none; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, var(--me) 55%, #3f6532) }
+.chip { font-size: 12px; padding: 6px 12px; border-radius: var(--r-pill); background: var(--card); white-space: nowrap; color: var(--ink-2) }
+.tbtn { font: inherit; font-size: 12px; padding: 6px 12px; border-radius: var(--r-pill); border: 1px solid var(--glass-edge); background: var(--card-hi); color: var(--ink); cursor: pointer; white-space: nowrap }
+
+.stage { border-radius: var(--r-lg); padding: clamp(18px, 3vw, 30px); min-height: 60vh }
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px }
+h1 { margin: 0; font-size: clamp(24px, 3.4vw, 32px); font-weight: 600; letter-spacing: -.025em }
+.sub { margin: 4px 0 0; color: var(--ink-2); max-width: 70ch }
+.tag { font-family: var(--f-num); font-size: 11px; padding: 7px 12px; border-radius: var(--r-pill); background: var(--solid); color: var(--solid-fg); white-space: nowrap }
+.view { animation: unfrost .45s cubic-bezier(.2,.8,.2,1) both; display: flex; flex-direction: column; gap: 14px }
+@keyframes unfrost { from { filter: blur(14px); opacity: .25; transform: scale(.985) } to { filter: none; opacity: 1; transform: none } }
+
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
+.tile { padding: 16px 18px; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.tile .lbl { font-size: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 6px }
+.tile .big { font-size: 30px; font-weight: 500 }
+.tile.solid { background: var(--solid); color: var(--solid-fg); border-color: transparent }
+.tile.solid .lbl, .tile.solid .note { color: inherit; opacity: .8 }
+.note { font-size: 12px; color: var(--ink-2) }
+.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); width: fit-content; white-space: nowrap; text-transform: uppercase; letter-spacing: .03em }
+.pill.critical, .pill.high { background: var(--bad-bg); color: var(--bad) }
+.pill.medium { background: var(--warn-bg); color: var(--warn) }
+.pill.low, .pill.info { background: var(--low-bg); color: var(--low) }
+.pill.flat { background: var(--card); color: var(--ink-2) }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 14px }
+.panel-card { padding: 18px 20px; min-width: 0 }
+.panel-card h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap }
+.panel-card p { margin: 0 0 10px; max-width: 72ch }
+
+.bars { display: grid; grid-template-columns: minmax(120px, 260px) minmax(0, 1fr) auto; gap: 6px 14px; align-items: center }
+.bars .name { font-size: 13px; min-width: 0 }
+.bars .name small { display: block; font-size: 11px; color: var(--ink-3) }
+.track { position: relative; height: 14px; border-radius: 6px; background: var(--card) }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--c) }
+.bars .val { font-size: 12px; text-align: right }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px }
+th { text-align: left; font-weight: 500; color: var(--ink-2); font-size: 12px; padding: 0 10px 10px; white-space: nowrap }
+td { padding: 9px 10px; border-top: 1px solid var(--glass-edge); vertical-align: top }
+tbody tr:hover td { background: var(--card) }
+td.n, th.n { text-align: right; white-space: nowrap }
+.scroll { overflow-x: auto }
+.scroll table.wide { min-width: 720px }
+td.nw { white-space: nowrap }
+.link { background: none; border: 0; padding: 0; font: inherit; color: var(--me); cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 2px }
+
+details.finding { padding: 0 }
+details.finding summary { list-style: none; cursor: pointer; padding: 14px 18px; display: grid; grid-template-columns: 78px 78px minmax(0, 1fr) auto; gap: 12px; align-items: center }
+details.finding summary::-webkit-details-marker { display: none }
+details.finding[open] summary { border-bottom: 1px solid var(--glass-edge) }
+details.finding .body { padding: 14px 18px 18px; display: grid; gap: 8px }
+details.finding .kv { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 4px 12px; font-size: 13px }
+details.finding .kv span:nth-child(odd) { color: var(--ink-2) }
+.ftitle { font-weight: 600; min-width: 0 }
+.ftitle small { display: block; font-weight: 400; color: var(--ink-2); font-size: 12px }
+
+.lanes-ctl { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.seg { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--card) }
+.seg button { font: inherit; font-size: 12px; border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; border-radius: var(--r-pill); cursor: pointer }
+.seg button[aria-pressed="true"] { background: var(--card-hi); color: var(--ink); box-shadow: 0 3px 10px -6px var(--shadow) }
+.lanes { display: grid; grid-template-columns: minmax(110px, 210px) minmax(0, 1fr) 54px; gap: 4px 12px; align-items: center }
+.lane-name { font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lane { position: relative; height: 26px; border-radius: 8px; background: var(--card) }
+.lane .day { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--glass-edge) }
+.lane .ev { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: var(--dot); border: 0; padding: 0 }
+.lane .ev.f { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--c); box-shadow: 0 0 0 2px var(--card-hi); cursor: help; z-index: 2 }
+.lane-count { font-size: 11.5px; color: var(--ink-2); text-align: right }
+.axis { position: relative; height: 18px; font-size: 10.5px; color: var(--ink-3) }
+.axis span { position: absolute; transform: translateX(-50%); white-space: nowrap }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); flex-wrap: wrap }
+.legend span { display: inline-flex; align-items: center; gap: 6px }
+.legend i { width: 10px; height: 10px; border-radius: 50%; background: var(--c) }
+.hint { font-size: 11.5px; color: var(--ink-3); margin-top: 10px }
+
+.tip { position: fixed; z-index: 30; left: 0; top: 0; max-width: min(340px, calc(100vw - 24px)); padding: 11px 13px; border-radius: 14px;
+  background: var(--solid); color: var(--solid-fg); font-size: 12.5px; line-height: 1.5; box-shadow: 0 14px 34px -10px var(--shadow);
+  pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s }
+.tip.on { opacity: 1; transform: none }
+.tip .t { display: block; font-weight: 600; margin-bottom: 3px }
+.tip .r { display: flex; justify-content: space-between; gap: 14px }
+.tip .v { font-family: var(--f-num); text-align: right; word-break: break-all }
+
+.dock { position: fixed; z-index: 5; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  display: flex; gap: 4px; padding: 6px; border-radius: var(--r-pill); max-width: calc(100vw - 24px); overflow-x: auto }
+.dock button { font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); background: transparent; border: 0; padding: 9px 15px; border-radius: var(--r-pill); cursor: pointer; transition: background .2s, color .2s; white-space: nowrap }
+.dock button:hover { color: var(--ink) }
+.dock button[aria-current="page"] { background: var(--card-hi); color: var(--ink); box-shadow: 0 4px 14px -6px var(--shadow) }
+button:focus-visible, [tabindex]:focus-visible, summary:focus-visible { outline: 2px solid var(--me); outline-offset: 2px }
+
+@media (prefers-reduced-motion: reduce) { .view { animation: none } .card, .tip, .dock button { transition: none } .card.lift:hover { transform: none } }
+@media (max-width: 860px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .bar .chip { display: none } details.finding summary { grid-template-columns: 70px minmax(0, 1fr) } details.finding summary .rid, details.finding summary .cnt { display: none } }
+@media (max-width: 560px) {
+  .who span { display: none } .tile .big { font-size: 24px }
+  .bars { grid-template-columns: minmax(0, 1fr) auto } .bars .name { grid-column: 1 / -1 }
+  .lanes { grid-template-columns: minmax(0, 1fr) 40px } .lane-name { grid-column: 1 / -1 }
+  details.finding .kv { grid-template-columns: 1fr }
+  .dock button { padding: 9px 11px; font-size: 12.5px }
+}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"><i class="panel"></i><i class="shelf"></i><i class="screen"></i><i class="lamp"></i><i class="sofa"></i><i class="plant"></i><i class="table"></i></div>
+
+<div class="app">
+  <header class="bar glass">
+    <div class="who"><b>WEL</b><span>win-evtx-lite</span></div>
+    <div class="mid" id="mid"><span class="orb" aria-hidden="true"></span><span id="midtext"></span></div>
+    <span class="chip num" id="range"></span>
+    <button type="button" class="tbtn" id="theme" aria-label="Toggle light or dark theme">Theme</button>
+  </header>
+  <main class="stage glass" id="stage"></main>
+</div>
+
+<nav class="dock glass" aria-label="Views">
+  <button type="button" data-view="overview">Overview</button>
+  <button type="button" data-view="findings">Findings</button>
+  <button type="button" data-view="timeline">Timeline</button>
+  <button type="button" data-view="entities">Entities</button>
+</nav>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+const DATA = /*__DATA__*/null;
+const stage = document.getElementById("stage"), tip = document.getElementById("tip");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const SEVC = {critical: "var(--bad)", high: "var(--bad)", medium: "var(--warn)", low: "var(--low)", info: "var(--low)"};
+const SEVN = {critical: 4, high: 3, medium: 2, low: 1, info: 0};
+const t0 = Date.parse(DATA.range[0]), t1 = Date.parse(DATA.range[1]), span = Math.max(1, t1 - t0);
+const pos = t => ((Date.parse(t) - t0) / span * 98 + 1).toFixed(2);
+const fmtT = t => t.replace("T", " ").replace(/\.\d+Z$/, "Z");
+const state = {lane: "host", filter: null};
+
+document.getElementById("midtext").textContent = `${DATA.title}: ${DATA.findings.length} findings in ${DATA.event_count} events`;
+document.getElementById("range").textContent = `${fmtT(DATA.range[0]).slice(0, 10)} to ${fmtT(DATA.range[1]).slice(0, 10)} UTC`;
+
+function pill(sev) { return `<span class="pill ${esc(sev)}">${esc(sev)}</span>` }
+
+function overview() {
+  const f = DATA.findings;
+  const high = f.filter(x => SEVN[x.severity] >= 3).length;
+  const hosts = new Set(f.flatMap(x => x.hosts));
+  const byRule = {};
+  f.forEach(x => { const r = byRule[x.rule_id] || (byRule[x.rule_id] = {n: 0, title: x.title, sev: x.severity, attack: x.attack}); r.n++; if (SEVN[x.severity] > SEVN[r.sev]) r.sev = x.severity });
+  const rules = Object.entries(byRule).sort((a, b) => SEVN[b[1].sev] - SEVN[a[1].sev] || b[1].n - a[1].n);
+  const max = Math.max(1, ...rules.map(r => r[1].n));
+  const top = (DATA.entities.users || []).filter(u => u.findings).sort((a, b) => b.findings - a.findings).slice(0, 6);
+  return `<div class="head"><div><h1>${esc(DATA.title)}</h1>
+    <p class="sub">Detections over exported Windows event data, with the reason each one fired and what usually causes false alarms. Synthetic or exported data only; this is triage help, not a verdict.</p></div><span class="tag">v${esc(DATA.version)}</span></div>
+  <div class="tiles">
+    <div class="card lift tile"><span class="lbl">Events read</span><span class="big num">${DATA.event_count}</span><span class="pill flat">${esc(fmtT(DATA.range[0]).slice(0, 16))}</span></div>
+    <div class="card lift tile solid"><span class="lbl">Findings</span><span class="big num">${f.length}</span><span class="note">${rules.length} detections fired</span></div>
+    <div class="card lift tile"><span class="lbl">High or critical</span><span class="big num">${high}</span>${pill(high ? "high" : "low")}</div>
+    <div class="card lift tile"><span class="lbl">Hosts with findings</span><span class="big num">${hosts.size}</span><span class="pill flat">of ${(DATA.entities.hosts || []).length}</span></div>
+  </div>
+  <div class="grid2">
+    <section class="card panel-card"><h2>Findings by detection</h2>
+      <div class="bars">${rules.map(([id, r]) => `<div class="name">${esc(r.title)}<small>${esc(id)} · ${esc(r.attack)}</small></div>
+        <div class="track"><i style="width:${(r.n / max * 100).toFixed(1)}%;--c:${SEVC[r.sev]}"></i></div><div class="val num">${r.n}</div>`).join("") || "<p>No findings.</p>"}</div></section>
+    <section class="card panel-card solid-read"><h2>Accounts in the most findings</h2>
+      <div class="scroll"><table><thead><tr><th>Account</th><th class="n">Findings</th><th class="n">Events</th></tr></thead><tbody>
+      ${top.map(u => `<tr><td><button type="button" class="link" data-pivot="${esc(u.name)}">${esc(u.name)}</button></td><td class="n num">${u.findings}</td><td class="n num">${u.events}</td></tr>`).join("") || `<tr><td colspan="3">None</td></tr>`}
+      </tbody></table></div><p class="hint">Select an account to see its events on the timeline.</p></section>
+  </div>`;
+}
+
+function findings() {
+  const f = DATA.findings;
+  return `<div class="head"><div><h1>Findings</h1><p class="sub">Most severe first. Open one to read why it fired, the ATT&amp;CK technique, common false positives and the event record IDs.</p></div><span class="tag">${f.length} total</span></div>
+  <div style="display:flex;flex-direction:column;gap:10px">${f.map((x, i) => `<details class="card finding solid-read"${i === 0 ? " open" : ""}>
+    <summary>${pill(x.severity)}<span class="num rid">${esc(x.rule_id)}</span><span class="ftitle">${esc(x.title)}<small>${esc(fmtT(x.first))} · ${esc(x.hosts.join(", ") || "-")}</small></span><span class="pill flat num cnt">${x.event_count} ev</span></summary>
+    <div class="body"><p style="margin:0">${esc(x.explanation)}</p>
+      <div class="kv"><span>ATT&amp;CK</span><span class="num">${esc(x.attack)}</span>
+        <span>Window (UTC)</span><span class="num">${esc(fmtT(x.first))} to ${esc(fmtT(x.last))}</span>
+        <span>Accounts</span><span>${x.users.map(u => `<button type="button" class="link" data-pivot="${esc(u)}">${esc(u)}</button>`).join(", ") || "-"}</span>
+        <span>Source IPs</span><span class="num">${esc(x.ips.join(", ") || "-")}</span>
+        <span>Record IDs</span><span class="num">${esc(x.record_ids.join(", "))}</span>
+        <span>False positives</span><span>${esc(x.false_positives.join("; "))}</span></div></div></details>`).join("") || "<p>No findings.</p>"}</div>`;
+}
+
+function laneKey(e) { return state.lane === "host" ? (e.h || "(none)") : (e.u || "(none)") }
+function matchesFilter(e) { if (!state.filter) return true; const q = state.filter.toLowerCase(); return [e.h, e.u, e.ip].some(v => (v || "").toLowerCase() === q) }
+
+function timeline() {
+  const evs = DATA.events.filter(matchesFilter);
+  const lanes = {};
+  evs.forEach((e, i) => (lanes[laneKey(e)] = lanes[laneKey(e)] || []).push(e));
+  const order = Object.entries(lanes).sort((a, b) => b[1].filter(e => e.r.length).length - a[1].filter(e => e.r.length).length || a[0].localeCompare(b[0]));
+  const days = []; for (let d = new Date(DATA.range[0].slice(0, 10) + "T00:00:00Z").getTime() + 864e5; d < t1; d += 864e5) days.push(new Date(d).toISOString());
+  const flagged = evs.filter(e => e.r.length);
+  const idx = new Map(DATA.events.map((e, i) => [e, i]));
+  return `<div class="head"><div><h1>Timeline</h1><p class="sub">Every event as a dot in its lane; larger colored dots were flagged. Hover or focus a colored dot for detail.</p></div>
+    <div class="lanes-ctl"><div class="seg" role="group" aria-label="Lane by"><button type="button" data-lane="host" aria-pressed="${state.lane === "host"}">Per host</button><button type="button" data-lane="account" aria-pressed="${state.lane === "account"}">Per account</button></div>
+    ${state.filter ? `<span class="chip">Pivot: <b>${esc(state.filter)}</b></span><button type="button" class="tbtn" data-clear="1">Clear</button>` : ""}</div></div>
+  <section class="card panel-card"><div class="legend" style="margin-bottom:10px"><span><i style="--c:var(--bad)"></i>High</span><span><i style="--c:var(--warn)"></i>Medium</span><span><i style="--c:var(--low)"></i>Low</span><span><i style="--c:var(--dot)"></i>Not flagged</span></div>
+    <div class="lanes">${order.map(([name, list]) => `<div class="lane-name" title="${esc(name)}">${esc(name)}</div>
+      <div class="lane">${days.map(d => `<span class="day" style="left:${pos(d)}%"></span>`).join("")}${list.filter(e => !e.r.length).map(e => `<span class="ev" style="left:${pos(e.t)}%"></span>`).join("")}${list.filter(e => e.r.length).map(e => `<button type="button" class="ev f" data-ev="${idx.get(e)}" style="left:${pos(e.t)}%;--c:${SEVC[e.s] || "var(--low)"}" aria-label="${esc(e.l)} at ${esc(fmtT(e.t))}, ${esc(e.r.join(", "))}"></button>`).join("")}</div>
+      <div class="lane-count num">${list.filter(e => e.r.length).length}/${list.length}</div>`).join("")}
+      <div></div><div class="axis">${[DATA.range[0], ...days, DATA.range[1]].map((d, i, a) => `<span class="num" style="left:${pos(d)}%">${i === 0 || i === a.length - 1 ? esc(fmtT(d).slice(5, 16)) : esc(d.slice(5, 10))}</span>`).join("")}</div><div></div></div></section>
+  <section class="card panel-card solid-read"><h2>Flagged events (${flagged.length})</h2><div class="scroll"><table class="wide"><thead><tr><th>Time (UTC)</th><th>Host</th><th>Event</th><th>User</th><th>IP</th><th>Rules</th></tr></thead><tbody>
+    ${flagged.map(e => `<tr><td class="num nw">${esc(fmtT(e.t))}</td><td class="nw">${esc(e.h)}</td><td>${esc(e.l)}<br><code>${esc(e.d)}</code></td><td>${e.u ? `<button type="button" class="link" data-pivot="${esc(e.u)}">${esc(e.u)}</button>` : "-"}</td><td class="num">${e.ip ? `<button type="button" class="link" data-pivot="${esc(e.ip)}">${esc(e.ip)}</button>` : "-"}</td><td class="num">${esc(e.r.join(", "))}</td></tr>`).join("") || `<tr><td colspan="6">Nothing flagged.</td></tr>`}
+  </tbody></table></div></section>`;
+}
+
+function entities() {
+  const block = (title, key) => `<section class="card panel-card solid-read"><h2>${title}</h2><div class="scroll"><table><thead><tr><th>Name</th><th class="n">Events</th><th class="n">Findings</th></tr></thead><tbody>
+    ${(DATA.entities[key] || []).map(x => `<tr><td><button type="button" class="link" data-pivot="${esc(x.name)}">${esc(x.name)}</button></td><td class="n num">${x.events}</td><td class="n num">${x.findings || ""}</td></tr>`).join("")}</tbody></table></div></section>`;
+  return `<div class="head"><div><h1>Entities</h1><p class="sub">Hosts, accounts and source addresses seen in the data. Select one to pivot the timeline to every event that names it.</p></div></div>
+    <div class="grid2">${block("Hosts", "hosts")}${block("Accounts", "users")}${block("Source IPs", "ips")}</div>`;
+}
+
+function evTip(e) {
+  return `<span class="t">${esc(e.l)}</span><div class="r"><span>Time</span><span class="v">${esc(fmtT(e.t))}</span></div>
+    <div class="r"><span>Host</span><span class="v">${esc(e.h)}</span></div><div class="r"><span>User</span><span class="v">${esc(e.u || "-")}</span></div>
+    <div class="r"><span>IP</span><span class="v">${esc(e.ip || "-")}</span></div><div class="r"><span>Record</span><span class="v">${esc(e.rec)}</span></div>
+    <div class="r"><span>Rules</span><span class="v">${esc(e.r.join(", "))}</span></div>${e.d ? `<div style="margin-top:6px;word-break:break-all">${esc(e.d)}</div>` : ""}`;
+}
+let tipFor = null;
+function showTip(el) {
+  const e = DATA.events[+el.dataset.ev]; if (!e) return;
+  tipFor = el; tip.innerHTML = evTip(e); tip.classList.add("on");
+  const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect(), pad = 12;
+  let left = Math.max(pad, Math.min(r.left + r.width / 2 - t.width / 2, innerWidth - t.width - pad));
+  let top = r.top - t.height - 10; if (top < pad) top = Math.min(r.bottom + 10, innerHeight - t.height - pad);
+  tip.style.left = left + "px"; tip.style.top = Math.max(pad, top) + "px";
+}
+function hideTip() { tipFor = null; tip.classList.remove("on") }
+document.addEventListener("pointerover", e => { const el = e.target.closest("[data-ev]"); if (el && el !== tipFor) showTip(el); else if (!el && tipFor) hideTip() });
+document.addEventListener("focusin", e => { const el = e.target.closest("[data-ev]"); if (el) showTip(el) });
+document.addEventListener("focusout", hideTip);
+document.addEventListener("keydown", e => { if (e.key === "Escape") hideTip() });
+addEventListener("scroll", hideTip, {passive: true});
+
+const VIEWS = {overview, findings, timeline, entities};
+let current = "overview";
+function applyTheme(mode) { if (mode === "dark" || mode === "light") document.documentElement.dataset.theme = mode; else delete document.documentElement.dataset.theme }
+function show(name, keep) {
+  hideTip();
+  current = VIEWS[name] ? name : "overview";
+  stage.innerHTML = `<div class="view">${VIEWS[current]()}</div>`;
+  document.querySelectorAll(".dock button").forEach(b => b.dataset.view === current ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
+  if (!keep) { try { history.replaceState(null, "", "#" + current + (document.documentElement.dataset.theme ? "," + document.documentElement.dataset.theme : "")) } catch (_) {} scrollTo({top: 0}) }
+}
+document.querySelectorAll(".dock button").forEach(b => b.addEventListener("click", () => show(b.dataset.view)));
+stage.addEventListener("click", e => {
+  const lane = e.target.closest("[data-lane]"), piv = e.target.closest("[data-pivot]"), clr = e.target.closest("[data-clear]");
+  if (lane) { state.lane = lane.dataset.lane; show("timeline", true) }
+  else if (piv) { state.filter = piv.dataset.pivot; show("timeline") }
+  else if (clr) { state.filter = null; show("timeline", true) }
+});
+document.getElementById("theme").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(dark ? "light" : "dark"); show(current);
+});
+function fromHash() { const [v, th] = location.hash.slice(1).split(","); applyTheme(th); show(v, true) }
+addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>
